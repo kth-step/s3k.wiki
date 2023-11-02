@@ -38,7 +38,8 @@ capabilities, the boot process can _derive_ new capabilities. An important
 security property of the capabilities are that derived capabilities permits
 access to a subset of the original capability's resources. These derived
 capabilities can then be given to other processes, granting them access to
-resources.
+resources. We denote capabilities that can derive new capability as _management
+capabilities_.
 
 ### Slice Capability
 
@@ -52,17 +53,19 @@ can utilize directly accessing resources or for deriving new capabilities.
 
 [Insert Image]
 
-Our rules for deriving these key invariants: child slices are disjoint,
-children are contained within the parent's allocated segment, and free segments
-of all slices do not overlap. This ensures that each slice capability provides
-exclusive access to resources within its free segment, respecting parent
-slices, and allows the parent to reclaim delegated resources.
 
-To maintain these invariants, we update the capability object on capability
-derivation. More specifically, when we derive a new capability, it must be
-contained within the free segment. If it is a management capability, we
-increase the allocated segment to include the newly derived capability. These
-steps prevents us from deriving overlapping slice capabilities.
+We have the following invariants for a slice capability: 
+- child slices are disjoint,
+- children are contained within the parent's allocated segment, and 
+- free segments of all slices are disjoint. 
+This ensures that each slice capability provides exclusive access to resources
+contained within the free segment (modulo parent slices).
+
+To maintain these invariants, we derive from a slice capability as follows:
+- Check that the new capability is contained with the original's free segment.
+- If the new capability is a management capabiltiy, then update the allocated
+  segment to include the new capability.
+These steps prevents us from deriving overlapping slice capabilities.
 
 ## Capability Revocation and Capability Derivation Tree
 
@@ -78,7 +81,6 @@ of a capability.
 Once we have revoked the child capabilities of a slice capability, we reset the
 allocated segment to NULL as no capability is within it, allowing us to derive
 new capabilities.
-
 
 ## Basic Capability Operations
 The following system calls are supported by all capabilities:
