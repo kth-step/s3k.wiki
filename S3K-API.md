@@ -23,6 +23,7 @@ exceptions.
 ---
 
 # System calls
+## Table of Content
 - Get local information
   - [s3k_get_pid](#s3k_get_pid) - Get the process ID.
   - [s3k_get_hartid](#s3k_get_hartid) - Get the hardware thread ID.
@@ -34,7 +35,7 @@ exceptions.
 - Process synchronization
   - [s3k_sync](#s3k_sync) - Synchronize process's memory and time allocation with capabilities.
   - [s3k_sync_mem](#s3k_sync_mem) - Synchronize process's memory with capabilities.
-- Common capability operations
+- Basic capability operations
   - [s3k_cap_read](#s3k_cap_read) - Read capability's descriptor.
   - [s3k_cap_move](#s3k_cap_move) - Move a capability.
   - [s3k_cap_delete](#s3k_cap_delete) - Delete a capability.
@@ -54,6 +55,8 @@ exceptions.
 - IPC capability invocations
   - [s3k_sock_send](#s3k_sock_send) - Send a packet to the server.
   - [s3k_sock_sendrecv](#s3k_sock_sendrecv) - Send the receive a packet.
+
+## Get Local Information
 
 ### s3k_get_pid
 ```c
@@ -80,6 +83,7 @@ Returns the timeout of the current minor frame.
 
 **Return:** the timeout of the current minor frame.
 
+## Write and Read registers
 
 ### s3k_reg_read
 ```c
@@ -105,6 +109,7 @@ Sets the value of a register. Has no effect if `reg` is invalid.
 
 **Note:** Setting the standard RISC-V registers may have unintended consequences.
 
+## Process Synchronization
 
 ### s3k_sync
 ```c
@@ -119,6 +124,7 @@ void s3k_sync_mem(void);
 ```
 Synchronize the process's memory permissions with the underlying capabilities.
 
+## Basic capability operations
 
 ### s3k_cap_read
 ```c
@@ -207,6 +213,8 @@ If successful, the i'th capability is updated to reflect that resources were rea
 
 **Note:** If preempted, the syscall may be partially; that is, only some child capabilities have been revoked.
 
+## PMP Frame Invocations
+
 ### s3k_pmp_load
 ```c
 error_t s3k_pmp_load(uint64_t i, uint64_t j)
@@ -246,6 +254,8 @@ The i'th capability is valid if it is a PMP capability in use.
 - `S3K_ERR_INVALID_INDEX` - if `i` is invalid (`i >= N_CAP`).
 - `S3K_ERR_EMPTY` - if the i'th capability slot was empty.
 - `S3K_ERR_INVALID_PMP` - if i'th capability is invalid.
+
+## Monitor Invocations
 
 ### s3k_monitor_suspend
 ```c
@@ -376,6 +386,8 @@ error_t s3k_monitor_pmp_unload();
 ```c
 error_t s3k_monitor_cap_move();
 ```
+
+## Socket Invocations
 
 ### s3k_sock_send
 ```c
