@@ -1,1 +1,1 @@
-* [Kernel Design](Kernel-Design.md)
+* [Kernel Design](Kernel-Design)
