@@ -23,7 +23,6 @@ exceptions.
 ---
 
 # System calls
-## Table of Content
 - Get local information
   - [s3k_get_pid](#s3k_get_pid) - Get the process ID.
   - [s3k_get_hartid](#s3k_get_hartid) - Get the hardware thread ID.
