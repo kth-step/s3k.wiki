@@ -25,3 +25,22 @@ allocated time slice, with no postponement possible. This ensures that, in the
 example mentioned earlier, process $B$ can rely on the fact that process A
 will synchronize after a predetermined amount of time and thus lose access to
 memory region M.
+
+# Slice Capabilities
+
+To facilitate resource management, we introduce _slice capabilities._ A
+slice capability grants control over a continuous span of a certain resources
+such as memory (memory slice), IPC channels (channel slice), processes (monitor
+slice), and time (time slice). A slice is partitioned into two continous
+segments: allocated, consisting of resources management rights allocated to
+child capabilities; and the free segment, unallocated resources for which we
+can utilize directly accessing resources or for deriving new capabilities.
+
+[Insert Image]
+
+Our rules for deriving and revoking slice capabilities maintain these key
+invariants: child slices are disjoint, children are contained within the
+parent's allocated segment, and free segments of all slices do not overlap.
+This ensures that each slice capability provides exclusive access to resources
+within its free segment, respecting parent slices, and allows the parent to
+reclaim delegated resources.
