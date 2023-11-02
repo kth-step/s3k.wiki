@@ -28,37 +28,6 @@ TODO: Enumerate available capabilities and describe their fields.
 ---
 
 # System calls
-- Get local information
-  - [s3k_get_pid](#s3k_get_pid) - Get the process ID.
-  - [s3k_get_hartid](#s3k_get_hartid) - Get the hardware thread ID.
-  - [s3k_get_time](#s3k_get_time) - Get the current real-time.
-  - [s3k_get_timeout](#s3k_get_timeout) - Get the timeout of the current minor frame.
-- Write and read registers
-  - [s3k_reg_read](#s3k_reg_read) - Read from register.
-  - [s3k_reg_write](#s3k_reg_write) - Write to register.
-- Process synchronization
-  - [s3k_sync](#s3k_sync) - Synchronize process's memory and time allocation with capabilities.
-  - [s3k_sync_mem](#s3k_sync_mem) - Synchronize process's memory with capabilities.
-- Basic capability operations
-  - [s3k_cap_read](#s3k_cap_read) - Read capability's descriptor.
-  - [s3k_cap_move](#s3k_cap_move) - Move a capability.
-  - [s3k_cap_delete](#s3k_cap_delete) - Delete a capability.
-  - [s3k_cap_revoke](#s3k_cap_revoke) - Revoke child capabilities.
-  - [s3k_cap_derive](#s3k_cap_derive) - Derive a new capability.
-- PMP capability invocations
-  - [s3k_pmp_load](#s3k_pmp_load) - Load PMP capability into PMP slot.
-  - [s3k_pmp_unload](#s3k_pmp_load) - Unload a PMP capability.
-- Monitor capability invocations
-  - [s3k_monitor_suspend](#s3k_monitor_suspend) - Suspend a process.
-  - [s3k_monitor_resume](#s3k_monitor_resume) - Resume a process.
-  - [s3k_monitor_reg_read](#s3k_monitor_reg_read) - Read from process's register.
-  - [s3k_monitor_reg_write](#s3k_monitor_reg_write) - Write to process's register.
-  - [s3k_monitor_pmp_load](#s3k_monitor_pmp_load) - Load a PMP capability into PMP slot.
-  - [s3k_monitor_pmp_unload](#s3k_monitor_pmp_unload) - Unload a PMP capability.
-  - [s3k_monitor_cap_move](#s3k_monitor_cap_move) - Move a capability.
-- IPC capability invocations
-  - [s3k_sock_send](#s3k_sock_send) - Send a packet to the server.
-  - [s3k_sock_sendrecv](#s3k_sock_sendrecv) - Send the receive a packet.
 
 ## Get Local Information
 
