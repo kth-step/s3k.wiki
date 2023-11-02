@@ -22,6 +22,11 @@ exceptions.
 
 ---
 
+# Capabilities
+TODO: Enumerate available capabilities and describe their fields.
+
+---
+
 # System calls
 - Get local information
   - [s3k_get_pid](#s3k_get_pid) - Get the process ID.
