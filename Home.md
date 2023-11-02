@@ -1,2 +1,2 @@
-* [Kernel Design](Kernel-Design)
-* [Kernel API](Kernel-API)
+* [S3K Design](S3K-Design)
+* [S3K API](S3K-API)
