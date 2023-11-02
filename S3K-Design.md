@@ -4,7 +4,89 @@ a table of capabilities. The capabilities includes access to memory, IPC,
 process monitoring, and finally, time slices.
 
 # Capabilities
-## What is a Capability
+
+Capabilities are tokens that grants a process access to resources. In S3K,
+capabilities are objects within the kernel owned by the user processes. User
+processes can utilize its capabilities through system calls by referencing the
+capability.
+
+## Capability types
+
+The capabilities of S3K include:
+- Time Slice: Granting access to a slice of execution time.
+- Memory Slice: Granting management rights over physical memory.
+- PMP Frame: Granting access to physical by interacting with the RISC-V's PMP unit.
+- Monitor Slice: Granting rights to suspend/resume, grant/take capabilities,
+  and read/write registers of another process
+- Channel Slice: Grant management rights over IPC channels.
+- Server/Client Socket: Access to IPC endpoints for sending and receiving capabilities and data.
+
+More detailed explaination of each capability is presented under relevant
+sections below.
+
+## Capability Table
+
+In S3K, capabilities of a process resides within a per process _capability
+table_ (ctable). The size of the ctable is statically decided at compile time.
+Processes references capabilities by their index to the capability table.
+
+## Initial capabilities and capability derivation
+
+The initial capabilities of a system is created at compile time and are
+assigned to the _boot process_, process with PID 0. From the initial
+capabilities, the boot process can _derive_ new capabilities. An important
+security property of the capabilities are that derived capabilities permits
+access to a subset of the original capability's resources. These derived
+capabilities can then be given to other processes, granting them access to
+resources.
+
+### Slice Capability
+
+To facilitate secure resource management, we introduce _slice capabilities._ A
+slice capability grants control over a continuous span of a certain resources
+such as memory (memory slice), IPC channels (channel slice), processes (monitor
+slice), and time (time slice). A slice is partitioned into two continous
+segments: allocated, consisting of resources management rights allocated to
+child capabilities; and the free segment, unallocated resources for which we
+can utilize directly accessing resources or for deriving new capabilities.
+
+[Insert Image]
+
+Our rules for deriving these key invariants: child slices are disjoint,
+children are contained within the parent's allocated segment, and free segments
+of all slices do not overlap. This ensures that each slice capability provides
+exclusive access to resources within its free segment, respecting parent
+slices, and allows the parent to reclaim delegated resources.
+
+To maintain these invariants, we update the capability object on capability
+derivation. More specifically, when we derive a new capability, it must be
+contained within the free segment. If it is a management capability, we
+increase the allocated segment to include the newly derived capability. These
+steps prevents us from deriving overlapping slice capabilities.
+
+## Capability Revocation and Capability Derivation Tree
+
+Processes can also revoke capabilities if they own the parent capability. In
+S3K, we track capability derivation via a _capability derivation tree_ (CDT).
+Every capability in the system resides in the CDT, when we derive a new
+capability, we add it as a child to the original capability in the CDT. The CDT
+allows us to revoke capabilities by recursively deleting the child capabilities
+of a capability.
+
+### Slice capability
+
+Once we have revoked the child capabilities of a slice capability, we reset the
+allocated segment to NULL as no capability is within it, allowing us to derive
+new capabilities.
+
+
+## Basic Capability Operations
+The following system calls are supported by all capabilities:
+- `s3k_cap_read(i)`: Read the description of the i'th capability.
+- `s3k_cap_move(i, j)`: Move the i'th capability to the j'th slot.
+- `s3k_cap_delete(i)`: Delete the i'th capability. Children of the capability will be inherited by the parent.
+- `s3k_cap_derive(i,j,cap)`: Create capability object `cap` at the j'th slot from the i'th capability.
+- `s3k_cap_revoke(i)`: Recursively delete the children of the i'th capability, then reset the i'th capability if applicable.
 
 ## Synchronization
 To enhance determinism and simplify kernel design, we introduce asynchrony
@@ -32,25 +114,6 @@ example mentioned earlier, process $B$ can rely on the fact that process A
 will synchronize after a predetermined amount of time and thus lose access to
 memory region M.
 
-## Slice Capabilities
-
-To facilitate resource management, we introduce _slice capabilities._ A
-slice capability grants control over a continuous span of a certain resources
-such as memory (memory slice), IPC channels (channel slice), processes (monitor
-slice), and time (time slice). A slice is partitioned into two continous
-segments: allocated, consisting of resources management rights allocated to
-child capabilities; and the free segment, unallocated resources for which we
-can utilize directly accessing resources or for deriving new capabilities.
-
-[Insert Image]
-
-Our rules for deriving and revoking slice capabilities maintain these key
-invariants: child slices are disjoint, children are contained within the
-parent's allocated segment, and free segments of all slices do not overlap.
-This ensures that each slice capability provides exclusive access to resources
-within its free segment, respecting parent slices, and allows the parent to
-reclaim delegated resources.
-
 # Memory Management and Protection
 The kernel, tailored for resource-constrained real-time applications, relies on
 RISC-V's PMP for memory protection. It leverages two types of capabilities:
@@ -67,37 +130,31 @@ allowing us to create shared memory via overlapping PMP frames.
 # Time Management
 
 # Inter-Process Communication
-The kernel has a static number of IPC channels managed using the \emph{channel
-slice capability}. From the channel slice capabilities, we can derive and
-revoke channel slices and \emph{socket capabilities}. A socket capability
-represents an endpoint of an IPC channel, and we distinguish between two types
-of socket capabilities: the \emph{server socket}, used by the receiver or
-server of an IPC channel, and the \emph{client socket}, used by the senders or
-clients of an IPC channel. From a channel slice we can derive the server
-socket\footnote{Server sockets are included in the allocated segment of a
-channel slice as they manage client sockets. Thus only one server socket can be
-create per IPC channel.}, and a server socket we can derive (and revoke) client
-sockets. Note that for each channel, we have at most one server socket, but can
-have multiple client sockets.
+The kernel has a static number of IPC channels managed using the _channel slice
+capability_. From the channel slice capabilities, we can derive and revoke
+channel slices and _socket capabilities_. A socket capability represents an
+endpoint of an IPC channel, and we distinguish between two types of socket
+capabilities: the _server socket_, used by the receiver or server of an IPC
+channel, and the _client socket_, used by the senders or clients of an IPC
+channel. From a channel slice we can derive the server socket, and a server
+socket we can derive (and revoke) client sockets. Note that for each channel,
+we have at most one server socket, but can have multiple client sockets.
 
 When deriving a server socket, the channel is associated with a mode related to
-the yield policy of the channel (see \S\ref{sec:design:time}), and
-permissions are assigned that dictate what the server and clients can transmit
-through the channel, for example capabilities or data.
+the yield policy of the channel, and permissions are assigned that dictate what
+the server and clients can transmit through the channel, for example
+capabilities or data.
 
-There are three system calls associated with the socket capabilities:
-\texttt{send}, \texttt{receive}, and \texttt{sendReceive}. Clients can only use
-the \texttt{send} and \texttt{sendReceive} system calls. The \texttt{send}
-system call is employed for the straightforward task of sending a capability
-along with data. On the other hand, \texttt{sendReceive} combines sending a
-message with atomically waiting for a reply.
+There are three system calls associated with the socket capabilities: `send`,
+`receive`, and `sendReceive`. Clients can only use the `send` and `sendReceive`
+system calls. The `send` system call is employed for the straightforward task
+of sending a capability along with data. On the other hand, `sendReceive`
+combines sending a message with atomically waiting for a reply.
 
-Servers utilize the \texttt{receive} to wait for incoming client messages, and
-use the \texttt{send} to reply to the \emph{latest client}\footnote{Though
-multiple clients may wait on a channel, only the latest client can receive a
-reply.} from which it received a message. In cases where servers need to send
-replies and then wait for messages atomically, they employ the
-\texttt{sendReceive} system call.
+Servers utilize the `receive` to wait for incoming client messages, and
+use the `send` to reply to the `latest client` from which it received a
+message. In cases where servers need to send replies and then wait for messages
+atomically, they employ the `sendReceive` system call.
 
 # Process Monitoring
 For system setup and management, S3K provides the _monitor slice_
