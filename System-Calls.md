@@ -1,7 +1,3 @@
-# System calls
-
-## Get Local Information
-
 ### s3k_get_pid
 ```c
 int s3k_get_pid(void);
@@ -53,8 +49,6 @@ Sets the value of a register. Has no effect if `reg` is invalid.
 
 **Note:** Setting the standard RISC-V registers may have unintended consequences.
 
-## Process Synchronization
-
 ### s3k_sync
 ```c
 void s3k_sync(void);
@@ -67,8 +61,6 @@ Synchronize the process's memory and time permissions with the underlying capabi
 void s3k_sync_mem(void);
 ```
 Synchronize the process's memory permissions with the underlying capabilities.
-
-## Basic capability operations
 
 ### s3k_cap_read
 ```c
@@ -157,8 +149,6 @@ If successful, the i'th capability is updated to reflect that resources were rea
 
 **Note:** If preempted, the syscall may be partially; that is, only some child capabilities have been revoked.
 
-## PMP Frame Invocations
-
 ### s3k_pmp_load
 ```c
 error_t s3k_pmp_load(uint64_t i, uint64_t j)
@@ -198,8 +188,6 @@ The i'th capability is valid if it is a PMP capability in use.
 - `S3K_ERR_INVALID_INDEX` - if `i` is invalid (`i >= N_CAP`).
 - `S3K_ERR_EMPTY` - if the i'th capability slot was empty.
 - `S3K_ERR_INVALID_PMP` - if i'th capability is invalid.
-
-## Monitor Invocations
 
 ### s3k_monitor_suspend
 ```c
@@ -331,11 +319,19 @@ error_t s3k_monitor_pmp_unload();
 error_t s3k_monitor_cap_move();
 ```
 
-## Socket Invocations
-
 ### s3k_sock_send
 ```c
 error_t s3k_sock_send(uint64_t sock_idx, uint64_t cap_idx, uint64_t data[4], bool send_cap);
+```
+**Parameters:**
+- `sock_idx` - index of socket capability
+- `cap_idx` - index of capability slot used for sending capabilities
+- `data` - data to send
+- `send_cap` - whether to send a capability or not
+
+### s3k_sock_recv
+```c
+error_t s3k_sock_recv(uint64_t sock_idx, uint64_t cap_idx, uint64_t data[4]);
 ```
 **Parameters:**
 - `sock_idx` - index of socket capability

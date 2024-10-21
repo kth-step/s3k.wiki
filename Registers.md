@@ -1,5 +1,3 @@
-# Registers
-
 Each process in S3K has access to the standard RISC-V general-purpose registers, and a few S3K specific registers. 
 The general-purpose registers are as described in RISC-V and are fully controlled by the user process.
 

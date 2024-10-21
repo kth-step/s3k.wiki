@@ -1,5 +1,3 @@
-# S3K Inter-Process Communication
-
 | Num | syscall | server? | yield? | Alias |
 | --- | --- | --- | --- | --- |
 | 1 | send | Y | Y | [Reply (Yield)](#reply-yield) |
