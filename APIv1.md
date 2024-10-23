@@ -93,7 +93,7 @@ void s3k_sync(void);
 ```
 
 
-## s3k_sync_mem
+### s3k_sync_mem
 
 Synchronize the process's memory permissions with the underlying capabilities.
 
@@ -101,7 +101,9 @@ Synchronize the process's memory permissions with the underlying capabilities.
 void s3k_sync_mem(void);
 ```
 
-## s3k_cap_read
+## General Capabilities
+
+### s3k_cap_read
 
 Read the data of the i'th capability.
 
@@ -117,7 +119,6 @@ error_t s3k_cap_read(uint64_t i, cap_t *cap);
 - `S3K_SUCCESS` - if data was read.
 - `S3K_ERR_INVARG` - if `i` is invalid.
 
-## General Capabilities
 
 ### s3k_cap_move
 
