@@ -1,5 +1,0 @@
-* [Registers](Registers)
-* [Capabilities](Capabilities)
-* [IPC (Yield)](IPC-Yield)
-* [IPC (No Yield)](IPC-NoYield)
-* [Syscalls](System-Calls)
