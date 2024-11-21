@@ -6,6 +6,40 @@ The target applications of S3K is resource-constrained embedded systems where we
 
 ## Setting Up the Development Environment
 
+We recommend that you use [riscv-gnu-toolchain](https://github.com/riscv-collab/riscv-gnu-toolchain) and [qemu-system-riscv64](https://www.qemu.org/).
+
+### Debian 12
+
+```bash
+# Installing qemu-system-riscv64
+sudo apt install qemu-system-misc
+
+# Installing the riscv-gnu-toolchain to $HOME/.local/opt/riscv
+sudo apt-get install autoconf automake autotools-dev curl python3 python3-pip libmpc-dev libmpfr-dev libgmp-dev gawk build-essential bison flex texinfo gperf libtool patchutils bc zlib1g-dev libexpat-dev ninja-build git cmake libglib2.0-dev libslirp-dev libncurses-dev
+git clone https://github.com/riscv-collab/riscv-gnu-toolchain
+cd riscv-gnu-toolchain
+./configure --enable-multilib --prefix=~"$HOME/.local/opt/riscv" --with-cmodel=medany
+make
+
+# Modify PATH variable
+export PATH=$HOME/.local/opt/riscv:$PATH
+echo "export PATH=$HOME/.local/opt/riscv:$PATH" >> $HOME/.bashrc
+```
+
+### Using Docker/Podman
+
+We recommend using rootless docker/podman!
+```
+podman pull docker.io/hakarlsson/riscv-picolibc
+```
+
+To use the tools:
+```
+# At S3K root
+podman run -it -v .:/workdir -w /workdir --net=host hakarlsson/riscv-picolibc bash
+```
+This mounts the local directory to `/workdir` within the container, allowing you to use riscv-gnu-toolchain and QEMU on those files.
+
 ## Understanding the API
 
 S3K's resource management model is based on capabilities.
