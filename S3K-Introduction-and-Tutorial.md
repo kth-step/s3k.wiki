@@ -1,18 +1,18 @@
+## Purpose
 
-# S3K resources
+
+## S3K system resources
 
 S3K's resource management model is based on capabilities.
 Capabilities are tokens give access to system resources.
 In S3K we have the following resources:
 
-* Processes: An independent entities that carries out instructions of a programs. Their resources are determined by the capabilities they own. Processes are handled by Monitor capabilities.
-* Physical Memory and Devices: Access to RAM, scratchpad, disks, and so on. Handled by Memory Slice and PMP capabilities.
-* Execution Time: Allows a process to execute on the CPU. Handled by Time Slice capabilities.
-* IPC: Allows a process to securely communicate with other processes. Handled by Channel and Socket capabilities.
+* Processes: An independent entities that carries out instructions of a programs. Their resources are determined by the capabilities they own.
+* Memory Mapped Devices: Access to RAM, scratchpad, disks, and so on.
+* Execution Time: Allows a process to execute on the CPU
+* Inter-process communication: Allows a process to securely communicate with other processes. 
 
-# Processes
-
-## Process Context
+### Processes
 
 A process in S3K consists of a process control block (PCB) and capability table (ctable).
 The PCB is the execution context of a process which includes:
@@ -46,13 +46,21 @@ The PCB is the execution context of a process which includes:
 The ctable is an array of capabilities protected by the kernel, describing the accessible system resources of a process.
 These resources includes memory, time, IPC, and other processes.
 
-# Process Initialization and Management
+### Memory Mapped Devices
 
-The first process to execute in S3K is the "init process" which has process ID 0.
-The process (typically) starts executing with PC = 0x80010000, so its program should be compiled and loaded to start at that address.
+### Execution Time
+
+### Inter-process communication
+
+## Tutorial
+
+### Process Initialization
+
+The first process to execute in S3K is the init process with process ID 0.
+The init process (typically) starts executing with `pc = 0x80010000`, so its program should be compiled and loaded to start at that address.
 
 The init process, as the name suggest, is responsible for initializing the rest of the system.
-For this purpose, the init process owns the following capabilities:
+For this purpose, the init process is given the following capabilities:
 - One memory slice capability per memory mapped resources, giving permission to manage RAM, UART, scratchpads, disks, and more.
 - One time slice capabilities per hardware thread (harts), giving permission to access and manage execution time on said harts.
 - A channel slice capability giving permission to manage every IPC channels.
@@ -60,7 +68,6 @@ For this purpose, the init process owns the following capabilities:
 - A PMP capability, giving the init process the right to execute the init code at 0x80010000. Without this, the init process will crash immediately.
 
 These capabilities defines what the user-mode process will have access to during their life-time, and so the user-level system's accessible resources.
-
 
 
 
