@@ -1,5 +1,8 @@
-## Purpose
+## Introduction
 
+S3K is a capability-based separation kernel, intended to give user-level processes a high-level of control of their resources, and also provide a high-level of isolation between processes.
+
+The target applications of S3K is resource-constrained embedded systems where we might not have virtual memory but require a flexible system that can dynamically reallocated limited resources while providing strong isolation guarantees.
 
 ## S3K system resources
 
