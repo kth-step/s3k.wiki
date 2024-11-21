@@ -54,10 +54,15 @@ These resources includes memory, time, IPC, and other processes.
 
 ## Tutorial
 
-### Process Initialization
+In this tutorial, we introduce the concepts and API of S3K step-by-step.
+This tutorial is intended to be followed interactively using QEMU.
+
+### 1. Init process
+
+_Learn how S3K's user-level processes start._
 
 The first process to execute in S3K is the init process with process ID 0.
-The init process (typically) starts executing with `pc = 0x80010000`, so its program should be compiled and loaded to start at that address.
+The init process starts executing with `pc = 0x80010000`, so its program should be compiled and loaded to start at that address.
 
 The init process, as the name suggest, is responsible for initializing the rest of the system.
 For this purpose, the init process is given the following capabilities:
@@ -69,8 +74,18 @@ For this purpose, the init process is given the following capabilities:
 
 These capabilities defines what the user-mode process will have access to during their life-time, and so the user-level system's accessible resources.
 
+### 2. Trap Handling
 
+_Learn how processes handle their own exceptions._
 
+### 3. UART communication
 
+_Learn how to set up UART communication._
 
+### 4. Process creation
 
+_Learn how to set up initialize and start a new process._
+
+### 5. Inter-Process Communication
+
+_Learn how to set up IPC._
